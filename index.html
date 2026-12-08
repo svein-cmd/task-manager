@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Svein's Task Manager</title>
+  <link rel="icon" type="image/png" href="assets/logo-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Header: logo and title in the middle, actions on the right -->
+  <header class="app-header">
+    <div class="header-spacer"></div>
+    <div class="brand">
+      <img src="assets/logo-icon.png" alt="" class="brand-logo">
+      <h1 class="brand-title">Svein's Task Manager</h1>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-secondary">Export</button>
+      <button type="button" class="btn btn-primary">Sign in</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- Top row: three kanban columns with draggable dividers between them -->
+    <section class="board" aria-label="Kanban board">
+      <div class="panel column" data-status="todo">
+        <div class="panel-header">
+          <h2>To Do <span class="count">3</span></h2>
+          <div class="sort-buttons" role="group" aria-label="Sort tasks">
+            <span class="sort-label">Sort:</span>
+            <button type="button" class="chip">Name</button>
+            <button type="button" class="chip chip-active">Date</button>
+          </div>
+        </div>
+        <form class="new-task" onsubmit="return false">
+          <input type="text" placeholder="Add a new task…" aria-label="New task">
+          <button type="submit" class="btn btn-primary btn-small">Add</button>
+        </form>
+        <ul class="card-list">
+          <li class="card">
+            <div class="card-title">Prepare offer for customer X</div>
+            <div class="card-meta"><span>8 Dec 2026</span><span class="age">0 days</span></div>
+          </li>
+          <li class="card">
+            <div class="card-title">Update partner presentation</div>
+            <div class="card-meta"><span>5 Dec 2026</span><span class="age">3 days</span></div>
+          </li>
+          <li class="card">
+            <div class="card-title">Book meeting with marketing team</div>
+            <div class="card-meta"><span>1 Dec 2026</span><span class="age">7 days</span></div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="resizer" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+
+      <div class="panel column" data-status="followup">
+        <div class="panel-header">
+          <h2>Active Follow-Up <span class="count">2</span></h2>
+        </div>
+        <ul class="card-list">
+          <li class="card card-selected">
+            <div class="card-title">Waiting for feedback on proposal</div>
+            <div class="card-meta"><span>28 Nov 2026</span><span class="age age-warn">10 days</span></div>
+          </li>
+          <li class="card">
+            <div class="card-title">Follow up webinar leads</div>
+            <div class="card-meta"><span>4 Dec 2026</span><span class="age">4 days</span></div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="resizer" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+
+      <div class="panel column" data-status="done">
+        <div class="panel-header">
+          <h2>Tasks Completed <span class="count">1</span></h2>
+        </div>
+        <ul class="card-list">
+          <li class="card card-done">
+            <div class="card-title">Send newsletter</div>
+            <div class="card-meta"><span>2 Dec 2026</span><span class="age">6 days</span></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Bottom row: task details and message templates -->
+    <section class="bottom-row">
+      <div class="panel breakdown">
+        <div class="panel-header">
+          <h2>Task Breakdown &amp; Deliverables</h2>
+        </div>
+        <div class="breakdown-body">
+          <h3 class="breakdown-title">Waiting for feedback on proposal</h3>
+          <label class="field-label" for="details">Description</label>
+          <textarea id="details" rows="4" placeholder="Write details about the task…">Sent the proposal on 28 Nov. Call if no answer by Friday.</textarea>
+
+          <div class="field-label">Deliverables</div>
+          <ul class="checklist">
+            <li><label><input type="checkbox" checked> Draft proposal</label><button type="button" class="icon-btn" aria-label="Delete">×</button></li>
+            <li><label><input type="checkbox" checked> Send to customer</label><button type="button" class="icon-btn" aria-label="Delete">×</button></li>
+            <li><label><input type="checkbox"> Follow-up call</label><button type="button" class="icon-btn" aria-label="Delete">×</button></li>
+          </ul>
+          <form class="new-deliverable" onsubmit="return false">
+            <input type="text" placeholder="Add a deliverable…" aria-label="New deliverable">
+            <button type="submit" class="btn btn-secondary btn-small">Add</button>
+          </form>
+
+          <label class="field-label" for="due">Due date</label>
+          <input type="date" id="due" class="due-input" value="2026-12-12">
+        </div>
+      </div>
+
+      <div class="panel templates">
+        <div class="panel-header">
+          <h2>Message Templates</h2>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-secondary btn-small">Import</button>
+            <button type="button" class="btn btn-primary btn-small">+ New</button>
+          </div>
+        </div>
+        <input type="search" class="template-search" placeholder="Search templates…" aria-label="Search templates">
+        <ul class="template-list">
+          <li class="template">
+            <div class="template-text">
+              <div class="template-title">Meeting follow-up</div>
+              <div class="template-preview">Hi {name}, thank you for the meeting today. As promised, here is…</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-small">Copy</button>
+          </li>
+          <li class="template">
+            <div class="template-text">
+              <div class="template-title">Reminder</div>
+              <div class="template-preview">Hi {name}, just a friendly reminder about…</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-small">Copied ✓</button>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
