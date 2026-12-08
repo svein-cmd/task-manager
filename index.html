@@ -26,63 +26,39 @@
     <section class="board" aria-label="Kanban board">
       <div class="panel column" data-status="todo">
         <div class="panel-header">
-          <h2>To Do <span class="count">3</span></h2>
+          <h2>To Do <span class="count" data-status="todo">0</span></h2>
           <div class="sort-buttons" role="group" aria-label="Sort tasks">
             <span class="sort-label">Sort:</span>
-            <button type="button" class="chip">Name</button>
-            <button type="button" class="chip chip-active">Date</button>
+            <button type="button" class="chip" data-sort="title">Name<span class="arrow"></span></button>
+            <button type="button" class="chip" data-sort="createdDate">Date<span class="arrow"></span></button>
           </div>
         </div>
-        <form class="new-task" onsubmit="return false">
-          <input type="text" placeholder="Add a new task…" aria-label="New task">
+        <form class="new-task">
+          <input type="text" placeholder="Add a new task…" aria-label="New task" maxlength="200">
           <button type="submit" class="btn btn-primary btn-small">Add</button>
         </form>
-        <ul class="card-list">
-          <li class="card">
-            <div class="card-title">Prepare offer for customer X</div>
-            <div class="card-meta"><span>8 Dec 2026</span><span class="age">0 days</span></div>
-          </li>
-          <li class="card">
-            <div class="card-title">Update partner presentation</div>
-            <div class="card-meta"><span>5 Dec 2026</span><span class="age">3 days</span></div>
-          </li>
-          <li class="card">
-            <div class="card-title">Book meeting with marketing team</div>
-            <div class="card-meta"><span>1 Dec 2026</span><span class="age">7 days</span></div>
-          </li>
-        </ul>
+        <ul class="card-list" data-status="todo"></ul>
+        <p class="empty-hint">No tasks yet. Type one above.</p>
       </div>
 
-      <div class="resizer" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+      <div class="resizer" role="separator" aria-orientation="vertical" title="Drag to resize. Double-click to reset."></div>
 
       <div class="panel column" data-status="followup">
         <div class="panel-header">
-          <h2>Active Follow-Up <span class="count">2</span></h2>
+          <h2>Active Follow-Up <span class="count" data-status="followup">0</span></h2>
         </div>
-        <ul class="card-list">
-          <li class="card card-selected">
-            <div class="card-title">Waiting for feedback on proposal</div>
-            <div class="card-meta"><span>28 Nov 2026</span><span class="age age-warn">10 days</span></div>
-          </li>
-          <li class="card">
-            <div class="card-title">Follow up webinar leads</div>
-            <div class="card-meta"><span>4 Dec 2026</span><span class="age">4 days</span></div>
-          </li>
-        </ul>
+        <ul class="card-list" data-status="followup"></ul>
+        <p class="empty-hint">Drag tasks here that are in progress or waiting on others.</p>
       </div>
 
-      <div class="resizer" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+      <div class="resizer" role="separator" aria-orientation="vertical" title="Drag to resize. Double-click to reset."></div>
 
       <div class="panel column" data-status="done">
         <div class="panel-header">
-          <h2>Tasks Completed <span class="count">1</span></h2>
+          <h2>Tasks Completed <span class="count" data-status="done">0</span></h2>
         </div>
-        <ul class="card-list">
-          <li class="card card-done">
-            <div class="card-title">Send newsletter</div>
-            <div class="card-meta"><span>2 Dec 2026</span><span class="age">6 days</span></div>
-          </li>
-        </ul>
+        <ul class="card-list" data-status="done"></ul>
+        <p class="empty-hint">Finished tasks end up here.</p>
       </div>
     </section>
 
@@ -92,25 +68,7 @@
         <div class="panel-header">
           <h2>Task Breakdown &amp; Deliverables</h2>
         </div>
-        <div class="breakdown-body">
-          <h3 class="breakdown-title">Waiting for feedback on proposal</h3>
-          <label class="field-label" for="details">Description</label>
-          <textarea id="details" rows="4" placeholder="Write details about the task…">Sent the proposal on 28 Nov. Call if no answer by Friday.</textarea>
-
-          <div class="field-label">Deliverables</div>
-          <ul class="checklist">
-            <li><label><input type="checkbox" checked> Draft proposal</label><button type="button" class="icon-btn" aria-label="Delete">×</button></li>
-            <li><label><input type="checkbox" checked> Send to customer</label><button type="button" class="icon-btn" aria-label="Delete">×</button></li>
-            <li><label><input type="checkbox"> Follow-up call</label><button type="button" class="icon-btn" aria-label="Delete">×</button></li>
-          </ul>
-          <form class="new-deliverable" onsubmit="return false">
-            <input type="text" placeholder="Add a deliverable…" aria-label="New deliverable">
-            <button type="submit" class="btn btn-secondary btn-small">Add</button>
-          </form>
-
-          <label class="field-label" for="due">Due date</label>
-          <input type="date" id="due" class="due-input" value="2026-12-12">
-        </div>
+        <p class="placeholder">Click a task to see its details. (Coming in phase 3.)</p>
       </div>
 
       <div class="panel templates">
@@ -141,5 +99,9 @@
       </div>
     </section>
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
