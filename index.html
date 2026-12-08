@@ -6,7 +6,7 @@
   <title>Svein's Task Manager</title>
   <link rel="icon" type="image/png" href="assets/logo-icon.png">
   <!-- "?v=" is the app version. Bump it on every release so browsers load the new files instead of old cached ones. -->
-  <link rel="stylesheet" href="css/style.css?v=3.1">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
   <!-- Header: logo and title in the middle, actions on the right -->
@@ -113,34 +113,77 @@
         <div class="panel-header">
           <h2>Message Templates</h2>
           <div class="panel-actions">
-            <button type="button" class="btn btn-secondary btn-small">Import</button>
-            <button type="button" class="btn btn-primary btn-small">+ New</button>
+            <button type="button" class="btn btn-secondary btn-small" id="template-import">Import</button>
+            <button type="button" class="btn btn-primary btn-small" id="template-new">+ New</button>
           </div>
         </div>
-        <input type="search" class="template-search" placeholder="Search templates…" aria-label="Search templates">
-        <ul class="template-list">
-          <li class="template">
-            <div class="template-text">
-              <div class="template-title">Meeting follow-up</div>
-              <div class="template-preview">Hi {name}, thank you for the meeting today. As promised, here is…</div>
-            </div>
-            <button type="button" class="btn btn-secondary btn-small">Copy</button>
-          </li>
-          <li class="template">
-            <div class="template-text">
-              <div class="template-title">Reminder</div>
-              <div class="template-preview">Hi {name}, just a friendly reminder about…</div>
-            </div>
-            <button type="button" class="btn btn-secondary btn-small">Copied ✓</button>
-          </li>
-        </ul>
+        <input type="search" class="template-search" id="template-search" placeholder="Search templates…" aria-label="Search templates">
+        <ul class="template-list" id="template-list"></ul>
+        <p class="placeholder" id="template-empty" hidden></p>
       </div>
     </section>
   </main>
 
+  <!-- Dialog: add or edit a template -->
+  <dialog id="template-dialog" class="dialog">
+    <form id="template-form">
+      <h3 id="template-dialog-heading">New template</h3>
+      <label class="field-label" for="template-title-input">Title</label>
+      <input type="text" id="template-title-input" maxlength="150" required>
+      <label class="field-label" for="template-body-input">Text</label>
+      <textarea id="template-body-input" rows="12"></textarea>
+      <p class="hint">Tip: write placeholders in curly braces, like {name}. You fill them in when you copy.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-danger" id="template-delete">Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog: fill in placeholders before copying -->
+  <dialog id="fill-dialog" class="dialog">
+    <form id="fill-form">
+      <h3>Fill in: <span id="fill-title"></span></h3>
+      <div id="fill-fields" class="fill-fields"></div>
+      <div class="field-label">Preview</div>
+      <div id="fill-preview" class="fill-preview"></div>
+      <div class="dialog-actions">
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Copy</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog: import templates from Notepad -->
+  <dialog id="import-dialog" class="dialog dialog-wide">
+    <h3>Import templates</h3>
+    <div id="import-step-input">
+      <p class="hint">Each template starts with a line <code># Title</code>, followed by the text until the next <code># </code>line.</p>
+      <label class="field-label" for="import-file">Choose one or more .txt files</label>
+      <input type="file" id="import-file" accept=".txt,text/plain" multiple>
+      <label class="field-label" for="import-text">…or paste the text here</label>
+      <textarea id="import-text" rows="10" placeholder="# Meeting follow-up&#10;Hi {name}, thank you for the meeting…&#10;&#10;# Reminder&#10;Hi {name}, just a friendly reminder…"></textarea>
+    </div>
+    <div id="import-step-preview" hidden>
+      <p class="hint">Tick the templates you want to import.</p>
+      <ul id="import-list" class="import-list"></ul>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="import-back" hidden>Back</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="button" class="btn btn-primary" id="import-next">Preview</button>
+      <button type="button" class="btn btn-primary" id="import-confirm" hidden>Import</button>
+    </div>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
-  <script src="js/storage.js?v=3.1"></script>
-  <script src="js/breakdown.js?v=3.1"></script>
-  <script src="js/app.js?v=3.1"></script>
+  <script src="js/storage.js?v=4"></script>
+  <script src="js/breakdown.js?v=4"></script>
+  <script src="js/templates.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>
