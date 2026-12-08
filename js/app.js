@@ -1,13 +1,15 @@
-// Svein's Task Manager – kanban board (phase 2)
+// Svein's Task Manager – kanban board
 
 const STATUSES = ['todo', 'followup', 'done'];
 const COLUMN_WIDTHS_KEY = 'tm.columnWidths';
 const DEFAULT_WIDTHS = [3, 4, 2]; // To Do : Active Follow-Up : Tasks Completed
 const MIN_COLUMN_PX = 180;
 const FOLLOWUP_WARN_DAYS = 7; // highlight the day count in Active Follow-Up from this many days
+const SELECTED_KEY = 'tm.selectedTaskId';
 
 let tasks = [];
 let currentSort = null; // { field: 'title' | 'createdDate', direction: 1 | -1 } after a sort click
+let selectedId = localStorage.getItem(SELECTED_KEY);
 
 // ---------- Helpers ----------
 
@@ -48,11 +50,56 @@ function tasksIn(status) {
     .sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
+function findTask(id) {
+  return tasks.find((t) => t.id === id);
+}
+
+// Saves all tasks. Resolves to true if it worked, false if not.
 function save() {
-  Storage.saveTasks(tasks).catch((err) => {
-    console.error(err);
-    alert('Could not save your changes.');
+  return Storage.saveTasks(tasks)
+    .then(() => true)
+    .catch((err) => {
+      console.error(err);
+      alert('Could not save your changes.');
+      return false;
+    });
+}
+
+// Replace an element with a text field to edit its text.
+// Enter or clicking elsewhere saves, Escape cancels. onSave gets the new, trimmed text.
+function inlineEdit(el, value, onSave, className = 'inline-edit-input') {
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = className;
+  input.value = value;
+  el.replaceWith(input);
+  input.focus();
+  input.select();
+
+  let done = false;
+  const finish = (keep) => {
+    if (done) return;
+    done = true;
+    const text = input.value.trim();
+    onSave(keep && text && text !== value ? text : null);
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    if (e.key === 'Escape') { e.stopPropagation(); finish(false); }
   });
+  input.addEventListener('blur', () => finish(true));
+}
+
+// ---------- Selection ----------
+
+function selectTask(id) {
+  selectedId = id;
+  if (id) localStorage.setItem(SELECTED_KEY, id);
+  else localStorage.removeItem(SELECTED_KEY);
+  document.querySelectorAll('.board .card').forEach((card) => {
+    card.classList.toggle('card-selected', card.dataset.id === id);
+  });
+  Breakdown.render();
 }
 
 // ---------- Rendering ----------
@@ -72,6 +119,7 @@ function renderCard(task) {
   const li = document.createElement('li');
   li.className = 'card';
   if (task.status === 'done') li.classList.add('card-done');
+  if (task.id === selectedId) li.classList.add('card-selected');
   li.dataset.id = task.id;
 
   const title = document.createElement('div');
@@ -92,12 +140,22 @@ function renderCard(task) {
   const date = document.createElement('span');
   date.textContent = formatDate(task.createdDate);
   date.title = 'Created';
+  const left = document.createElement('span');
+  left.className = 'card-meta-left';
+  left.append(date);
+  if (task.details && task.details.trim()) {
+    const icon = document.createElement('span');
+    icon.className = 'card-icon';
+    icon.title = 'Has a description';
+    icon.innerHTML = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';
+    left.append(icon);
+  }
   const age = document.createElement('span');
   age.className = 'age';
   if (task.status === 'followup' && days >= FOLLOWUP_WARN_DAYS) age.classList.add('age-warn');
   age.textContent = daysLabel(days);
   age.title = 'Time in this column';
-  meta.append(date, age);
+  meta.append(left, age);
 
   li.append(title, del, meta);
   return li;
@@ -142,6 +200,7 @@ function deleteTask(id) {
   tasks = tasks.filter((t) => t.id !== id);
   save();
   renderBoard();
+  if (selectedId === id) selectTask(null);
 }
 
 // One-time sort of To Do. Clicking the same button again reverses the order.
@@ -169,7 +228,7 @@ function syncFromDom() {
   for (const status of STATUSES) {
     const cards = document.querySelectorAll(`.card-list[data-status="${status}"] .card`);
     cards.forEach((card, i) => {
-      const task = tasks.find((t) => t.id === card.dataset.id);
+      const task = findTask(card.dataset.id);
       if (task.status !== status) {
         task.status = status;
         task.statusChangedDate = today();
@@ -180,35 +239,19 @@ function syncFromDom() {
   currentSort = null;
   save();
   renderBoard();
+  Breakdown.render(); // the status and day count may have changed
 }
 
 function startEditTitle(titleEl) {
-  const card = titleEl.closest('.card');
-  const task = tasks.find((t) => t.id === card.dataset.id);
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.className = 'card-title-input';
-  input.value = task.title;
-  titleEl.replaceWith(input);
-  input.focus();
-  input.select();
-
-  let done = false;
-  const finish = (keep) => {
-    if (done) return;
-    done = true;
-    const value = input.value.trim();
-    if (keep && value && value !== task.title) {
-      task.title = value;
+  const task = findTask(titleEl.closest('.card').dataset.id);
+  inlineEdit(titleEl, task.title, (text) => {
+    if (text) {
+      task.title = text;
       save();
     }
     renderBoard();
-  };
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') finish(true);
-    if (e.key === 'Escape') finish(false);
-  });
-  input.addEventListener('blur', () => finish(true));
+    Breakdown.render();
+  }, 'card-title-input');
 }
 
 // ---------- Column widths ----------
@@ -289,7 +332,19 @@ function setupEvents() {
   const board = document.querySelector('.board');
   board.addEventListener('click', (e) => {
     const del = e.target.closest('.card-delete');
-    if (del) deleteTask(del.closest('.card').dataset.id);
+    if (del) {
+      deleteTask(del.closest('.card').dataset.id);
+      return;
+    }
+    const card = e.target.closest('.card');
+    if (card && !e.target.closest('input')) selectTask(card.dataset.id);
+  });
+
+  // Escape clears the selection (unless you are typing in a field)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !selectedId) return;
+    if (e.target.closest('input, textarea')) return;
+    selectTask(null);
   });
   board.addEventListener('dblclick', (e) => {
     const title = e.target.closest('.card-title');
@@ -312,9 +367,15 @@ function setupEvents() {
 
 async function init() {
   tasks = await Storage.loadTasks();
+  if (selectedId && !findTask(selectedId)) {
+    selectedId = null;
+    localStorage.removeItem(SELECTED_KEY);
+  }
   setupEvents();
   setupResizers();
+  Breakdown.init();
   renderBoard();
+  Breakdown.render();
 }
 
 init();
