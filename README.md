@@ -6,7 +6,6 @@ A personal kanban task manager that runs as a web page in the browser.
 - **Task Breakdown & Deliverables** for details, checklists and due dates
 - **Message Templates** with copy-to-clipboard and placeholders
 - Sign in with Google; data is stored in a Google Sheet in your own Google Drive
-- Export to CSV or JSON
 
 ## Tech
 
