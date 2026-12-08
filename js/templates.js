@@ -34,10 +34,7 @@ const Templates = (() => {
   }
 
   function save() {
-    return Storage.saveTemplates(templates).catch((err) => {
-      console.error(err);
-      alert('Could not save your templates.');
-    });
+    return trackSave('templates', () => Storage.saveTemplates(templates));
   }
 
   // Unique placeholder names in the order they first appear.
