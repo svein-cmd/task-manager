@@ -180,8 +180,11 @@ textarea { resize: vertical; }
   display: grid;
   grid-template-columns: var(--col-todo) 8px var(--col-followup) 8px var(--col-done);
   gap: 4px;
-  min-height: 52vh;
+  /* Fixed height: long lists get a scrollbar inside the column instead of growing the page */
+  height: 52vh;
+  min-height: 320px;
 }
+.board .column { min-height: 0; }
 
 .resizer {
   cursor: col-resize;
@@ -217,6 +220,8 @@ textarea { resize: vertical; }
   overflow-y: auto;
   flex: 1;
   min-height: 60px; /* so you can drop cards into an empty column */
+  padding-right: 2px; /* a little room next to the scrollbar */
+  scrollbar-width: thin;
 }
 
 .card {
@@ -299,9 +304,11 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 /* Description and due date on the left, deliverables and links on the right */
 .breakdown-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* --details-width is set when you resize the description box */
+  grid-template-columns: var(--details-width, 1fr) minmax(240px, 1fr);
   gap: 20px;
 }
+#bd-details { resize: both; min-width: 200px; max-width: none; } /* the width limit is set in breakdown.js */
 .breakdown-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 
 .field-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 6px; }
@@ -551,5 +558,8 @@ body:not([data-screen="app"]) .header-actions > * { display: none; }
   .board { grid-template-columns: 1fr; min-height: 0; gap: 12px; }
   .resizer { display: none; }
   .breakdown-grid { grid-template-columns: 1fr; }
+  #bd-details { resize: vertical; width: 100% !important; }
+  .board { height: auto; }
+  .board .column { max-height: 60vh; }
   .link-form { flex-wrap: wrap; }
 }

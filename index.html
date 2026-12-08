@@ -6,7 +6,7 @@
   <title>Svein's Task Manager</title>
   <link rel="icon" type="image/png" href="assets/logo-icon.png">
   <!-- "?v=" is the app version. Bump it on every release so browsers load the new files instead of old cached ones. -->
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body data-screen="loading">
   <!-- Header: logo and title in the middle, actions on the right -->
@@ -117,7 +117,7 @@
           <div class="breakdown-grid">
             <div class="breakdown-col">
               <label class="field-label" for="bd-details">Description</label>
-              <textarea id="bd-details" rows="6" placeholder="Write details about the task…"></textarea>
+              <textarea id="bd-details" rows="6" placeholder="Write details about the task…" title="Drag the bottom-right corner to resize"></textarea>
 
               <label class="field-label" for="bd-due">Due date</label>
               <div class="due-row">
@@ -139,6 +139,14 @@
               <form class="inline-form link-form" id="bd-new-link">
                 <input type="url" name="url" placeholder="Paste a Gmail link…" aria-label="Email link">
                 <input type="text" name="text" placeholder="Label" aria-label="Link label" maxlength="100">
+                <button type="submit" class="btn btn-secondary btn-small">Add</button>
+              </form>
+
+              <div class="field-label">Drive links</div>
+              <ul class="link-list" id="bd-drive-links"></ul>
+              <form class="inline-form link-form" id="bd-new-drive-link">
+                <input type="url" name="url" placeholder="Paste a Google Docs or Drive link…" aria-label="Drive link">
+                <input type="text" name="text" placeholder="Label" aria-label="Drive link label" maxlength="100">
                 <button type="submit" class="btn btn-secondary btn-small">Add</button>
               </form>
             </div>
@@ -224,11 +232,11 @@
 
   <script src="https://accounts.google.com/gsi/client" async></script>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
-  <script src="js/config.js?v=7"></script>
-  <script src="js/auth.js?v=7"></script>
-  <script src="js/storage.js?v=7"></script>
-  <script src="js/breakdown.js?v=7"></script>
-  <script src="js/templates.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/config.js?v=8"></script>
+  <script src="js/auth.js?v=8"></script>
+  <script src="js/storage.js?v=8"></script>
+  <script src="js/breakdown.js?v=8"></script>
+  <script src="js/templates.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>

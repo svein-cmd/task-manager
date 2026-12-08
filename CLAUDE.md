@@ -21,11 +21,11 @@ A personal kanban task manager that runs as a web page in Chrome. Built by "vibe
   - Use the scope `https://www.googleapis.com/auth/drive.file`, so the app only gets access to files it creates itself. This avoids Google's app verification.
   - On first sign-in, the app creates the spreadsheet "Svein's Task Manager – Data" with the tabs `Tasks` and `Templates`. On later sign-ins, the app finds it again.
   - Suggested columns:
-    - `Tasks`: id, title, status (todo | followup | done), createdDate, statusChangedDate, sortOrder, details, deliverables (JSON list with text and done flag), dueDate, links (JSON list with text and url, used for Gmail links)
+    - `Tasks`: id, title, status (todo | followup | done), createdDate, statusChangedDate, sortOrder, details, deliverables (JSON list with text and done flag), dueDate, links (JSON list with text and url, used for Gmail links), driveLinks (JSON list with text and url, for Google Docs/Drive links)
     - `Templates`: id, title, body, sortOrder
 - **Development order:** Build the UI first with `localStorage` as temporary storage, behind a small data layer (`storage.js`). Then replace it with Google Sheets without changing the rest of the code.
 - **Logo:** `assets/logo.png` (I'll add it to the repo).
-- **Cache busting:** `index.html` loads our CSS and JS files with a version number (for example `?v=7`). Bump it in all places in every change to CSS or JS, so the browser does not use old cached files from GitHub Pages.
+- **Cache busting:** `index.html` loads our CSS and JS files with a version number (for example `?v=8`). Bump it in all places in every change to CSS or JS, so the browser does not use old cached files from GitHub Pages.
 
 ## Google setup (guide me step by step when we get there)
 
@@ -41,11 +41,12 @@ A personal kanban task manager that runs as a web page in Chrome. Built by "vibe
   - **To Do:** an input field for a new task. The date (no time) is set automatically when a task is added. Can be sorted by name or by date.
   - **Active Follow-Up:** tasks that are in progress or waiting on input from others.
   - **Tasks Completed:** finished tasks.
+  - The columns have a fixed height (about half the screen). Long lists scroll inside the column.
   - Tasks can be dragged between all columns, in both directions, and reordered within a column.
   - Each card shows the title and date, plus how many days it has been in its current column. This is especially useful in Active Follow-Up.
   - I can adjust the width of the columns by dragging the dividers between them. The widths are saved in the browser.
 - **Bottom row: two panels**
-  - **Task Breakdown & Deliverables:** shows details for the task I click on, in any column. It has a free-text description, a checklist of deliverables (add, tick off, delete), and an optional due date. Changes are saved automatically. The selected card is highlighted.
+  - **Task Breakdown & Deliverables:** shows details for the task I click on, in any column. It has a free-text description (the box can be resized in both directions), a checklist of deliverables (add, tick off, delete), email links, Drive links, and an optional due date. Changes are saved automatically. The selected card is highlighted.
     - Version 1 is **text only**. Images (pasting screenshots, stored in a Drive folder) come in a later version.
   - **Message Templates:** independent of the tasks. This is a list of ready-made replies I use often.
     - Each template has a title and text. A **Copy** button puts the text on the clipboard and briefly shows "Copied ✓".
