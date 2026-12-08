@@ -167,6 +167,14 @@ textarea { resize: vertical; }
   text-align: center;
 }
 
+/* Each column has its own colour: To Do teal, Active Follow-Up orange, Tasks Completed grey */
+.column { --column-color: var(--teal); --column-tint: var(--teal-light); border-top: 4px solid var(--column-color); }
+.column[data-status="followup"] { --column-color: var(--orange); --column-tint: #fff1e6; }
+.column[data-status="done"] { --column-color: #9aa5ae; --column-tint: #eef1f3; }
+.column .count { background: var(--column-tint); color: var(--column-color); }
+.column[data-status="followup"] .count { color: #b4611c; }
+.column[data-status="done"] .count { color: #5f6b76; }
+
 /* Top row: three columns with resizers in between */
 .board {
   display: grid;
@@ -441,7 +449,8 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 /* ---------- Screens: loading, sign-in and the app ---------- */
 .screen { display: none; }
 body[data-screen="loading"] .loading-screen,
-body[data-screen="signin"] .signin-screen { display: flex; }
+body[data-screen="signin"] .signin-screen,
+body[data-screen="error"] .error-screen { display: flex; }
 body:not([data-screen="app"]) .app-main,
 body:not([data-screen="app"]) .app-footer,
 body:not([data-screen="app"]) .header-actions > * { display: none; }
@@ -464,7 +473,18 @@ body:not([data-screen="app"]) .header-actions > * { display: none; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.signin-screen { justify-content: center; padding: 40px 16px; }
+.signin-screen, .error-screen { justify-content: center; padding: 40px 16px; }
+.error-screen h2 { font-size: 18px; margin-bottom: 4px; }
+
+.offline-banner {
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  background: #fff4d6;
+  color: #7a5a00;
+  border-bottom: 1px solid #f3dc9a;
+}
 .signin-card {
   max-width: 460px;
   width: 100%;
