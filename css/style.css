@@ -88,7 +88,7 @@ h1, h2, h3 { margin: 0; }
 }
 .chip-active { background: var(--teal-light); border-color: var(--teal); color: var(--teal-dark); }
 
-input[type="text"], input[type="search"], input[type="date"], textarea {
+input[type="text"], input[type="url"], input[type="search"], input[type="date"], textarea {
   font: inherit;
   color: inherit;
   width: 100%;
@@ -187,7 +187,7 @@ textarea { resize: vertical; }
 .sort-buttons { display: flex; align-items: center; gap: 4px; }
 .sort-label { color: var(--muted); font-size: 12px; margin-right: 2px; }
 
-.new-task, .new-deliverable { display: flex; gap: 6px; }
+.new-task { display: flex; gap: 6px; }
 
 /* ---------- Task cards ---------- */
 .card-list {
@@ -254,6 +254,8 @@ textarea { resize: vertical; }
   color: var(--muted);
 }
 .age { font-weight: 600; }
+.card-meta-left { display: flex; align-items: center; gap: 6px; }
+.card-icon { display: inline-flex; color: var(--teal); }
 
 .empty-hint, .placeholder { color: var(--muted); font-size: 13px; margin: 0; }
 .empty-hint { display: none; text-align: center; padding: 16px 8px 0; order: 1; }
@@ -270,21 +272,62 @@ body.is-resizing { cursor: col-resize; user-select: none; }
   gap: 16px;
 }
 
-.breakdown-body { display: flex; flex-direction: column; gap: 6px; }
-.breakdown-title { font-size: 16px; margin-bottom: 4px; }
-.field-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 6px; }
+[hidden] { display: none !important; }
 
-.checklist { list-style: none; margin: 0; padding: 0; }
-.checklist li {
+.breakdown-body { display: flex; flex-direction: column; gap: 10px; }
+.breakdown-title { font-size: 16px; cursor: text; overflow-wrap: anywhere; }
+.breakdown-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.breakdown-body .inline-edit-input { font-size: 16px; font-weight: 700; padding: 3px 6px; }
+
+/* Description and due date on the left, deliverables and links on the right */
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.breakdown-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+.field-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 6px; }
+.field-label:first-child { margin-top: 0; }
+.progress { font-weight: 600; color: var(--teal-dark); margin-left: 4px; }
+
+.save-status { font-size: 12px; color: var(--teal-dark); opacity: 0; transition: opacity 0.3s; }
+.save-status.visible { opacity: 1; }
+
+.inline-form { display: flex; gap: 6px; }
+.link-form input[name="url"] { flex: 3; }
+.link-form input[name="text"] { flex: 2; }
+
+.checklist, .link-list { list-style: none; margin: 0; padding: 0; }
+.checklist li, .link-list li {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
   padding: 4px 0;
   border-bottom: 1px solid var(--bg);
+  min-height: 32px;
 }
-.checklist label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-.checklist input { accent-color: var(--teal); width: 16px; height: 16px; }
+.checklist input[type="checkbox"] { accent-color: var(--teal); width: 16px; height: 16px; flex: none; cursor: pointer; }
+.checklist-text { flex: 1; overflow-wrap: anywhere; cursor: text; }
+.checklist li.is-done .checklist-text { color: var(--muted); text-decoration: line-through; }
+.checklist .inline-edit-input { flex: 1; padding: 3px 6px; }
+.drag-handle { color: #c3cad1; cursor: grab; font-size: 12px; letter-spacing: -2px; user-select: none; }
+.drag-handle:hover { color: var(--teal); }
+.checklist .icon-btn, .link-list .icon-btn { font-size: 14px; opacity: 0.6; }
+.checklist .icon-btn:hover, .link-list .icon-btn:hover { opacity: 1; }
 
+.link-list a {
+  flex: 1;
+  color: var(--teal-dark);
+  text-decoration: none;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link-list a:hover { text-decoration: underline; }
+
+.due-row { display: flex; gap: 6px; align-items: center; }
 .due-input { max-width: 180px; }
 
 .template-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -325,4 +368,6 @@ body.is-resizing { cursor: col-resize; user-select: none; }
   .app-main { padding: 12px; }
   .board { grid-template-columns: 1fr; min-height: 0; gap: 12px; }
   .resizer { display: none; }
+  .breakdown-grid { grid-template-columns: 1fr; }
+  .link-form { flex-wrap: wrap; }
 }
