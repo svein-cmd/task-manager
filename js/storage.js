@@ -5,6 +5,7 @@
 
 const Storage = (() => {
   const TASKS_KEY = 'tm.tasks';
+  const TEMPLATES_KEY = 'tm.templates';
 
   function read(key, fallback) {
     try {
@@ -18,7 +19,7 @@ const Storage = (() => {
 
   return {
     // Returns an array of task objects:
-    // { id, title, status, createdDate, statusChangedDate, sortOrder, details, deliverables, dueDate }
+    // { id, title, status, createdDate, statusChangedDate, sortOrder, details, deliverables, dueDate, links }
     async loadTasks() {
       return read(TASKS_KEY, []);
     },
@@ -26,6 +27,16 @@ const Storage = (() => {
     // Saves the full list of tasks.
     async saveTasks(tasks) {
       localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+    },
+
+    // Returns an array of template objects: { id, title, body, sortOrder }
+    async loadTemplates() {
+      return read(TEMPLATES_KEY, []);
+    },
+
+    // Saves the full list of templates.
+    async saveTemplates(templates) {
+      localStorage.setItem(TEMPLATES_KEY, JSON.stringify(templates));
     },
   };
 })();
