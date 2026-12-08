@@ -6,7 +6,7 @@
   <title>Svein's Task Manager</title>
   <link rel="icon" type="image/png" href="assets/logo-icon.png">
   <!-- "?v=" is the app version. Bump it on every release so browsers load the new files instead of old cached ones. -->
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body data-screen="loading">
   <!-- Header: logo and title in the middle, actions on the right -->
@@ -28,6 +28,11 @@
     </div>
   </header>
 
+  <!-- Shown when there is no internet connection -->
+  <div class="offline-banner" id="offline-banner" role="status" hidden>
+    You are offline. Changes will be saved when you are back online.
+  </div>
+
   <!-- Shown while loading -->
   <section class="screen loading-screen" aria-live="polite">
     <div class="spinner" aria-hidden="true"></div>
@@ -45,6 +50,15 @@
     </div>
   </section>
 
+  <!-- Shown when your data could not be loaded -->
+  <section class="screen error-screen">
+    <div class="signin-card">
+      <h2>Something went wrong</h2>
+      <p id="error-text" role="alert"></p>
+      <button type="button" class="btn btn-primary btn-large" id="error-retry">Try again</button>
+    </div>
+  </section>
+
   <main class="app-main">
     <!-- Top row: three kanban columns with draggable dividers between them -->
     <section class="board" aria-label="Kanban board">
@@ -58,7 +72,7 @@
           </div>
         </div>
         <form class="new-task">
-          <input type="text" placeholder="Add a new task…" aria-label="New task" maxlength="200">
+          <input type="text" placeholder="Add a new task… (shortcut: N)" aria-label="New task" maxlength="200">
           <button type="submit" class="btn btn-primary btn-small">Add</button>
         </form>
         <ul class="card-list" data-status="todo"></ul>
@@ -210,11 +224,11 @@
 
   <script src="https://accounts.google.com/gsi/client" async></script>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
-  <script src="js/config.js?v=6"></script>
-  <script src="js/auth.js?v=6"></script>
-  <script src="js/storage.js?v=6"></script>
-  <script src="js/breakdown.js?v=6"></script>
-  <script src="js/templates.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/config.js?v=7"></script>
+  <script src="js/auth.js?v=7"></script>
+  <script src="js/storage.js?v=7"></script>
+  <script src="js/breakdown.js?v=7"></script>
+  <script src="js/templates.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>
