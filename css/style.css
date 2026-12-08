@@ -225,15 +225,16 @@ textarea { resize: vertical; }
 /* Delete button: only visible when hovering the card */
 .card-delete {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 22px;
-  height: 22px;
+  top: 4px;
+  right: 4px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: none;
-  color: var(--muted);
-  font-size: 18px;
+  color: #a7b0b8;
+  font-size: 13px;
   line-height: 1;
   cursor: pointer;
   opacity: 0;
