@@ -6,7 +6,7 @@
   <title>Svein's Task Manager</title>
   <link rel="icon" type="image/png" href="assets/logo-icon.png">
   <!-- "?v=" is the app version. Bump it on every release so browsers load the new files instead of old cached ones. -->
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body data-screen="loading">
   <!-- Header: logo and title in the middle, actions on the right -->
@@ -14,14 +14,16 @@
     <div class="header-spacer"></div>
     <div class="brand">
       <img src="assets/logo-icon.png" alt="" class="brand-logo">
-      <h1 class="brand-title">Svein's Task Manager</h1>
+      <div class="brand-text">
+        <h1 class="brand-title">Svein's Task Manager</h1>
+        <p class="brand-tagline">Plan it. Track it. Done.</p>
+      </div>
     </div>
     <div class="header-actions">
       <div class="sync-status" id="sync-status" aria-live="polite">
         <span class="sync-text"></span>
         <button type="button" class="btn btn-small btn-danger sync-retry" hidden>Try again</button>
       </div>
-      <button type="button" class="btn btn-secondary" id="export-button">Export</button>
       <button type="button" class="btn btn-secondary" id="signout-button">Sign out</button>
     </div>
   </header>
@@ -208,11 +210,11 @@
 
   <script src="https://accounts.google.com/gsi/client" async></script>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
-  <script src="js/config.js?v=5"></script>
-  <script src="js/auth.js?v=5"></script>
-  <script src="js/storage.js?v=5"></script>
-  <script src="js/breakdown.js?v=5"></script>
-  <script src="js/templates.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/config.js?v=6"></script>
+  <script src="js/auth.js?v=6"></script>
+  <script src="js/storage.js?v=6"></script>
+  <script src="js/breakdown.js?v=6"></script>
+  <script src="js/templates.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>

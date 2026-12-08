@@ -25,7 +25,7 @@ A personal kanban task manager that runs as a web page in Chrome. Built by "vibe
     - `Templates`: id, title, body, sortOrder
 - **Development order:** Build the UI first with `localStorage` as temporary storage, behind a small data layer (`storage.js`). Then replace it with Google Sheets without changing the rest of the code.
 - **Logo:** `assets/logo.png` (I'll add it to the repo).
-- **Cache busting:** `index.html` loads our CSS and JS files with a version number (for example `?v=5`). Bump it in all places in every change to CSS or JS, so the browser does not use old cached files from GitHub Pages.
+- **Cache busting:** `index.html` loads our CSS and JS files with a version number (for example `?v=6`). Bump it in all places in every change to CSS or JS, so the browser does not use old cached files from GitHub Pages.
 
 ## Google setup (guide me step by step when we get there)
 
@@ -36,7 +36,7 @@ A personal kanban task manager that runs as a web page in Chrome. Built by "vibe
 
 ## Layout (see sketch.png)
 
-- **Header:** a small logo with the title "Svein's Task Manager". Sign in / sign out and the **Export** button on the right.
+- **Header:** a small logo with the title "Svein's Task Manager" and the tagline "Plan it. Track it. Done." in teal below it. Sign out on the right.
 - **Top row: three kanban columns**
   - **To Do:** an input field for a new task. The date (no time) is set automatically when a task is added. Can be sorted by name or by date.
   - **Active Follow-Up:** tasks that are in progress or waiting on input from others.
@@ -54,12 +54,6 @@ A personal kanban task manager that runs as a web page in Chrome. Built by "vibe
     - **Import from Notepad:** I keep my templates in `.txt` files today. Support uploading or pasting a text file where each template starts with a line `# Title`, followed by the template text until the next `#` line.
 - Ability to delete a task (with confirmation) and to edit the title (double-click).
 
-## Export
-
-The **Export** button offers:
-- **CSV** of all tasks (opens in Excel)
-- **JSON** with everything (tasks and templates) as a complete backup
-
 ## Phases (one branch each)
 
 0. **Setup:** repo, `README.md`, `.gitignore`, first commit, push to GitHub, turn on GitHub Pages. Go through the git basics with me.
@@ -68,7 +62,7 @@ The **Export** button offers:
 3. **Task Breakdown & Deliverables.**
 4. **Message Templates**, including Notepad import and placeholders.
 5. **Google sign-in and Google Sheets as storage**, replacing `localStorage`.
-6. **Export** (CSV and JSON).
+6. ~~**Export** (CSV and JSON).~~ Dropped: not needed, since the data is already in Google Sheets.
 7. **Polish:** look and feel, keyboard shortcuts, error messages when the network or sign-in fails.
 
-Later ideas (not now): images in Breakdown, due-date reminders, dark mode.
+Later ideas (not now): images in Breakdown, due-date reminders, dark mode, export (CSV of tasks, JSON backup).

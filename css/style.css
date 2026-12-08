@@ -48,6 +48,15 @@ h1, h2, h3 { margin: 0; }
 
 .brand-logo { width: 40px; height: 40px; }
 
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-tagline {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--teal);
+}
+
 .brand-title {
   font-size: 20px;
   font-weight: 700;
@@ -514,6 +523,7 @@ body:not([data-screen="app"]) .header-actions > * { display: none; }
   .brand { gap: 6px; min-width: 0; }
   .brand-title { font-size: 16px; white-space: normal; }
   .brand-logo { width: 30px; height: 30px; }
+  .brand-tagline { font-size: 11px; }
   .header-actions { gap: 6px; }
   .header-actions .btn { padding: 5px 10px; font-size: 13px; }
   .sync-status:not(.is-error) { display: none; }
