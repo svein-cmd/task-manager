@@ -198,6 +198,8 @@ textarea { resize: vertical; }
   flex-direction: column;
   gap: 8px;
   overflow-y: auto;
+  flex: 1;
+  min-height: 60px; /* so you can drop cards into an empty column */
 }
 
 .card {
@@ -207,6 +209,8 @@ textarea { resize: vertical; }
   border-radius: 8px;
   background: #fff;
   cursor: grab;
+  position: relative;
+  user-select: none;
 }
 .card:hover { border-color: var(--teal); }
 .card-selected { background: var(--teal-light); border-color: var(--teal); }
@@ -214,7 +218,33 @@ textarea { resize: vertical; }
 .card-done { border-left-color: #9aa5ae; }
 .card-done .card-title { color: var(--muted); text-decoration: line-through; }
 
-.card-title { font-weight: 600; margin-bottom: 4px; overflow-wrap: anywhere; }
+.card-title { font-weight: 600; margin-bottom: 4px; padding-right: 18px; overflow-wrap: anywhere; }
+
+.card-title-input { font-weight: 600; margin-bottom: 4px; padding: 3px 6px; }
+
+/* Delete button: only visible when hovering the card */
+.card-delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+}
+.card:hover .card-delete, .card-delete:focus { opacity: 1; }
+.card-delete:hover { background: #fdecea; color: #c0392b; }
+@media (hover: none) { .card-delete { opacity: 1; } } /* touch screens have no hover */
+
+/* The placeholder shown where a dragged card will land */
+.card-ghost { opacity: 0.4; background: var(--teal-light); }
+.sortable-drag { box-shadow: 0 8px 20px rgba(29, 43, 54, 0.18); }
 
 .card-meta {
   display: flex;
@@ -223,6 +253,13 @@ textarea { resize: vertical; }
   color: var(--muted);
 }
 .age { font-weight: 600; }
+
+.empty-hint, .placeholder { color: var(--muted); font-size: 13px; margin: 0; }
+.empty-hint { display: none; text-align: center; padding: 16px 8px 0; order: 1; }
+.column .card-list { order: 2; } /* show the hint above the (empty) drop area */
+.column.is-empty .empty-hint { display: block; }
+
+body.is-resizing { cursor: col-resize; user-select: none; }
 .age-warn { color: var(--orange); }
 
 /* ---------- Bottom row ---------- */
