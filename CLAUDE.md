@@ -25,7 +25,7 @@ A personal kanban task manager that runs as a web page in Chrome. Built by "vibe
     - `Templates`: id, title, body, sortOrder
 - **Development order:** Build the UI first with `localStorage` as temporary storage, behind a small data layer (`storage.js`). Then replace it with Google Sheets without changing the rest of the code.
 - **Logo:** `assets/logo.png` (I'll add it to the repo).
-- **Cache busting:** `index.html` loads our CSS and JS files with a version number (for example `?v=4`). Bump it in all places in every change to CSS or JS, so the browser does not use old cached files from GitHub Pages.
+- **Cache busting:** `index.html` loads our CSS and JS files with a version number (for example `?v=5`). Bump it in all places in every change to CSS or JS, so the browser does not use old cached files from GitHub Pages.
 
 ## Google setup (guide me step by step when we get there)
 

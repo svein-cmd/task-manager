@@ -13,6 +13,11 @@ A personal kanban task manager that runs as a web page in the browser.
 Plain HTML, CSS and JavaScript. No build step and no framework.
 Hosted on GitHub Pages from the `main` branch.
 
+- **Sign-in:** Google Identity Services (token model), client ID in `js/config.js`
+- **Storage:** the spreadsheet "Svein's Task Manager – Data" in your own Google Drive,
+  with the tabs `Tasks` and `Templates` (`js/storage.js`). The app only has access to
+  files it creates itself (scope `drive.file`).
+
 ## Run locally
 
 Open `index.html` in Chrome, or start a small local web server in the project folder:
@@ -21,7 +26,7 @@ Open `index.html` in Chrome, or start a small local web server in the project fo
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>.
+Then open <http://localhost:8000>. (Google sign-in only works on the addresses listed in the Google Cloud project: `http://localhost:8000` and `https://svein-cmd.github.io`.)
 
 ## Status
 

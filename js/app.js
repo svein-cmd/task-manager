@@ -6,6 +6,7 @@ const DEFAULT_WIDTHS = [3, 4, 2]; // To Do : Active Follow-Up : Tasks Completed
 const MIN_COLUMN_PX = 180;
 const FOLLOWUP_WARN_DAYS = 7; // highlight the day count in Active Follow-Up from this many days
 const SELECTED_KEY = 'tm.selectedTaskId';
+const BROWSER_DATA_COPIED_KEY = 'tm.browserDataCopied';
 
 let tasks = [];
 let currentSort = null; // { field: 'title' | 'createdDate', direction: 1 | -1 } after a sort click
@@ -54,15 +55,75 @@ function findTask(id) {
   return tasks.find((t) => t.id === id);
 }
 
-// Saves all tasks. Resolves to true if it worked, false if not.
-function save() {
-  return Storage.saveTasks(tasks)
-    .then(() => true)
+// ---------- Saving to Google Sheets ----------
+
+let savesRunning = 0;
+const failedSaves = new Map(); // 'tasks' / 'templates' -> function that tries the save again
+let lastSaveError = null;
+let savedTimer = null;
+
+// Runs a save and keeps the status in the header up to date.
+// Resolves to true if it worked, false if not.
+function trackSave(key, run) {
+  savesRunning++;
+  renderSyncStatus();
+  return run()
+    .then(() => {
+      failedSaves.delete(key);
+      return true;
+    })
     .catch((err) => {
       console.error(err);
-      alert('Could not save your changes.');
+      lastSaveError = err;
+      failedSaves.set(key, run);
       return false;
+    })
+    .finally(() => {
+      savesRunning--;
+      renderSyncStatus();
     });
+}
+
+// Saves all tasks. Resolves to true if it worked, false if not.
+function save() {
+  return trackSave('tasks', () => Storage.saveTasks(tasks));
+}
+
+function renderSyncStatus() {
+  const box = document.getElementById('sync-status');
+  const text = box.querySelector('.sync-text');
+  const retry = box.querySelector('.sync-retry');
+  clearTimeout(savedTimer);
+  box.className = 'sync-status';
+
+  if (failedSaves.size) {
+    const signedOut = lastSaveError instanceof Auth.AuthError;
+    box.classList.add('is-error');
+    text.textContent = signedOut ? 'Not saved – sign-in expired' : 'Not saved';
+    text.title = String(lastSaveError && lastSaveError.message || '');
+    retry.textContent = signedOut ? 'Sign in again' : 'Try again';
+    retry.hidden = false;
+  } else if (savesRunning) {
+    text.textContent = 'Saving…';
+    retry.hidden = true;
+  } else {
+    text.textContent = 'All changes saved';
+    retry.hidden = true;
+    box.classList.add('is-saved');
+    savedTimer = setTimeout(() => box.classList.add('is-faded'), 2000);
+  }
+}
+
+async function retryFailedSaves() {
+  if (lastSaveError instanceof Auth.AuthError) {
+    try {
+      await Auth.signIn(); // runs from the button click, so the Google window may open
+    } catch (err) {
+      alert('Could not sign in: ' + err.message);
+      return;
+    }
+  }
+  for (const [key, run] of [...failedSaves]) trackSave(key, run);
 }
 
 // Replace an element with a text field to edit its text.
@@ -187,6 +248,7 @@ function addTask(title) {
     details: '',
     deliverables: [],
     dueDate: '',
+    links: [],
   });
   currentSort = null;
   save();
@@ -365,7 +427,55 @@ function setupEvents() {
   });
 }
 
-async function init() {
+// ---------- Screens: sign-in, loading and the app ----------
+
+function showScreen(name, message = '') {
+  document.body.dataset.screen = name;
+  document.getElementById('loading-text').textContent = message || 'Loading…';
+  const error = document.getElementById('signin-error');
+  error.textContent = name === 'signin' ? message : '';
+  error.hidden = !error.textContent;
+}
+
+// Before Google Sheets, data was saved in this browser. Offer to copy it once,
+// if the spreadsheet is still empty.
+async function offerBrowserDataCopy() {
+  if (localStorage.getItem(BROWSER_DATA_COPIED_KEY)) return;
+  const sheetTasks = await Storage.loadTasks();
+  const sheetTemplates = await Storage.loadTemplates();
+  const local = Storage.readBrowserData();
+  if (sheetTasks.length || sheetTemplates.length || (!local.tasks.length && !local.templates.length)) {
+    localStorage.setItem(BROWSER_DATA_COPIED_KEY, 'not needed');
+    return;
+  }
+  const what = `${local.tasks.length} task(s) and ${local.templates.length} template(s)`;
+  if (confirm(`Copy ${what} from this browser to Google Sheets?\n\n(If you click Cancel, you start with an empty board.)`)) {
+    showScreen('loading', 'Copying your data to Google Sheets…');
+    await Storage.saveTasks(local.tasks);
+    await Storage.saveTemplates(local.templates);
+  }
+  localStorage.setItem(BROWSER_DATA_COPIED_KEY, 'yes');
+}
+
+async function openApp() {
+  showScreen('loading', 'Loading your data from Google Sheets…');
+  try {
+    await Storage.connect();
+    await offerBrowserDataCopy();
+    const user = await Storage.whoAmI();
+    Auth.rememberEmail(user.emailAddress);
+    document.getElementById('user-email').textContent = user.emailAddress;
+  } catch (err) {
+    console.error(err);
+    if (err instanceof Auth.AuthError) {
+      showScreen('signin', 'Please sign in again.');
+    } else {
+      showScreen('signin', 'Could not load your data from Google Sheets. ' + err.message);
+    }
+    return;
+  }
+
+  document.getElementById('sheet-link').href = Storage.spreadsheetUrl();
   tasks = await Storage.loadTasks();
   if (selectedId && !findTask(selectedId)) {
     selectedId = null;
@@ -375,8 +485,51 @@ async function init() {
   setupResizers();
   Breakdown.init();
   renderBoard();
-  Templates.init();
+  await Templates.init();
   Breakdown.render();
+  showScreen('app');
+}
+
+async function init() {
+  showScreen('loading');
+
+  document.getElementById('signin-button').addEventListener('click', async () => {
+    try {
+      await Auth.signIn();
+    } catch (err) {
+      showScreen('signin', 'Sign-in did not work: ' + err.message);
+      return;
+    }
+    openApp();
+  });
+
+  document.getElementById('signout-button').addEventListener('click', () => {
+    if (savesRunning || failedSaves.size) {
+      if (!confirm('Some changes are not saved yet. Sign out anyway?')) return;
+    }
+    Auth.signOut();
+    location.reload();
+  });
+
+  document.querySelector('#sync-status .sync-retry').addEventListener('click', retryFailedSaves);
+
+  // Warn before closing the page while something is still being saved
+  window.addEventListener('beforeunload', (e) => {
+    if (savesRunning || failedSaves.size) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  try {
+    await Auth.init();
+  } catch (err) {
+    showScreen('signin', err.message);
+    return;
+  }
+
+  if (Auth.isSignedIn()) openApp();
+  else showScreen('signin');
 }
 
 init();

@@ -6,9 +6,9 @@
   <title>Svein's Task Manager</title>
   <link rel="icon" type="image/png" href="assets/logo-icon.png">
   <!-- "?v=" is the app version. Bump it on every release so browsers load the new files instead of old cached ones. -->
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
-<body>
+<body data-screen="loading">
   <!-- Header: logo and title in the middle, actions on the right -->
   <header class="app-header">
     <div class="header-spacer"></div>
@@ -17,10 +17,31 @@
       <h1 class="brand-title">Svein's Task Manager</h1>
     </div>
     <div class="header-actions">
-      <button type="button" class="btn btn-secondary">Export</button>
-      <button type="button" class="btn btn-primary">Sign in</button>
+      <div class="sync-status" id="sync-status" aria-live="polite">
+        <span class="sync-text"></span>
+        <button type="button" class="btn btn-small btn-danger sync-retry" hidden>Try again</button>
+      </div>
+      <button type="button" class="btn btn-secondary" id="export-button">Export</button>
+      <button type="button" class="btn btn-secondary" id="signout-button">Sign out</button>
     </div>
   </header>
+
+  <!-- Shown while loading -->
+  <section class="screen loading-screen" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="loading-text">Loading…</p>
+  </section>
+
+  <!-- Shown when you are not signed in -->
+  <section class="screen signin-screen">
+    <div class="signin-card">
+      <img src="assets/logo.png" alt="Task Manager – Plan it. Track it. Done." class="signin-logo">
+      <p>Sign in with your Google account to see your tasks.<br>
+        Your data is stored in a Google Sheet in your own Google Drive.</p>
+      <button type="button" class="btn btn-primary btn-large" id="signin-button">Sign in with Google</button>
+      <p class="signin-error" id="signin-error" role="alert" hidden></p>
+    </div>
+  </section>
 
   <main class="app-main">
     <!-- Top row: three kanban columns with draggable dividers between them -->
@@ -124,6 +145,11 @@
     </section>
   </main>
 
+  <footer class="app-footer">
+    Signed in as <span id="user-email"></span> ·
+    <a id="sheet-link" href="#" target="_blank" rel="noopener">Open data in Google Sheets</a>
+  </footer>
+
   <!-- Dialog: add or edit a template -->
   <dialog id="template-dialog" class="dialog">
     <form id="template-form">
@@ -180,10 +206,13 @@
     </div>
   </dialog>
 
+  <script src="https://accounts.google.com/gsi/client" async></script>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
-  <script src="js/storage.js?v=4"></script>
-  <script src="js/breakdown.js?v=4"></script>
-  <script src="js/templates.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/config.js?v=5"></script>
+  <script src="js/auth.js?v=5"></script>
+  <script src="js/storage.js?v=5"></script>
+  <script src="js/breakdown.js?v=5"></script>
+  <script src="js/templates.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>
