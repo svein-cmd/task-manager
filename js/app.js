@@ -343,7 +343,7 @@ function setupEvents() {
   // Escape clears the selection (unless you are typing in a field)
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !selectedId) return;
-    if (e.target.closest('input, textarea')) return;
+    if (e.target.closest('input, textarea') || document.querySelector('dialog[open]')) return;
     selectTask(null);
   });
   board.addEventListener('dblclick', (e) => {
@@ -375,6 +375,7 @@ async function init() {
   setupResizers();
   Breakdown.init();
   renderBoard();
+  Templates.init();
   Breakdown.render();
 }
 
