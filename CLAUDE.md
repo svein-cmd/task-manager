@@ -21,7 +21,7 @@ A personal kanban task manager that runs as a web page in Chrome. Built by "vibe
   - Use the scope `https://www.googleapis.com/auth/drive.file`, so the app only gets access to files it creates itself. This avoids Google's app verification.
   - On first sign-in, the app creates the spreadsheet "Svein's Task Manager – Data" with the tabs `Tasks` and `Templates`. On later sign-ins, the app finds it again.
   - Suggested columns:
-    - `Tasks`: id, title, status (todo | followup | done), createdDate, statusChangedDate, sortOrder, details, deliverables (JSON list with text and done flag), dueDate
+    - `Tasks`: id, title, status (todo | followup | done), createdDate, statusChangedDate, sortOrder, details, deliverables (JSON list with text and done flag), dueDate, links (JSON list with text and url, used for Gmail links)
     - `Templates`: id, title, body, sortOrder
 - **Development order:** Build the UI first with `localStorage` as temporary storage, behind a small data layer (`storage.js`). Then replace it with Google Sheets without changing the rest of the code.
 - **Logo:** `assets/logo.png` (I'll add it to the repo).
