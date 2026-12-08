@@ -67,8 +67,45 @@
       <div class="panel breakdown">
         <div class="panel-header">
           <h2>Task Breakdown &amp; Deliverables</h2>
+          <span class="save-status" id="save-status" aria-live="polite"></span>
         </div>
-        <p class="placeholder">Click a task to see its details. (Coming in phase 3.)</p>
+        <p class="placeholder" id="breakdown-empty">Click a task to see its details.</p>
+        <div class="breakdown-body" id="breakdown-body" hidden>
+          <div>
+            <h3 class="breakdown-title" id="bd-title" title="Double-click to edit"></h3>
+            <div class="breakdown-meta" id="bd-meta"></div>
+          </div>
+
+          <div class="breakdown-grid">
+            <div class="breakdown-col">
+              <label class="field-label" for="bd-details">Description</label>
+              <textarea id="bd-details" rows="6" placeholder="Write details about the task…"></textarea>
+
+              <label class="field-label" for="bd-due">Due date</label>
+              <div class="due-row">
+                <input type="date" id="bd-due" class="due-input">
+                <button type="button" class="btn btn-secondary btn-small" id="bd-due-clear">Clear</button>
+              </div>
+            </div>
+
+            <div class="breakdown-col">
+              <div class="field-label">Deliverables <span class="progress" id="bd-progress"></span></div>
+              <ul class="checklist" id="bd-deliverables"></ul>
+              <form class="inline-form" id="bd-new-deliverable">
+                <input type="text" placeholder="Add a deliverable…" aria-label="New deliverable" maxlength="300">
+                <button type="submit" class="btn btn-secondary btn-small">Add</button>
+              </form>
+
+              <div class="field-label">Email links</div>
+              <ul class="link-list" id="bd-links"></ul>
+              <form class="inline-form link-form" id="bd-new-link">
+                <input type="url" name="url" placeholder="Paste a Gmail link…" aria-label="Email link">
+                <input type="text" name="text" placeholder="Label" aria-label="Link label" maxlength="100">
+                <button type="submit" class="btn btn-secondary btn-small">Add</button>
+              </form>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="panel templates">
@@ -102,6 +139,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/breakdown.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
