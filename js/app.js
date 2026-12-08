@@ -11,6 +11,7 @@ const BROWSER_DATA_COPIED_KEY = 'tm.browserDataCopied';
 let tasks = [];
 let currentSort = null; // { field: 'title' | 'createdDate', direction: 1 | -1 } after a sort click
 let selectedId = localStorage.getItem(SELECTED_KEY);
+let appStarted = false; // the board's buttons and lists are set up only once
 
 // ---------- Helpers ----------
 
@@ -96,7 +97,13 @@ function renderSyncStatus() {
   clearTimeout(savedTimer);
   box.className = 'sync-status';
 
-  if (failedSaves.size) {
+  if (failedSaves.size && !navigator.onLine) {
+    // No internet: we save automatically when it comes back, so no button is needed
+    box.classList.add('is-error');
+    text.textContent = 'Offline – not saved yet';
+    text.title = '';
+    retry.hidden = true;
+  } else if (failedSaves.size) {
     const signedOut = lastSaveError instanceof Auth.AuthError;
     box.classList.add('is-error');
     text.textContent = signedOut ? 'Not saved – sign-in expired' : 'Not saved';
@@ -112,6 +119,19 @@ function renderSyncStatus() {
     box.classList.add('is-saved');
     savedTimer = setTimeout(() => box.classList.add('is-faded'), 2000);
   }
+}
+
+// Try failed saves again without asking, e.g. when the internet comes back.
+// Not when the sign-in has expired: that needs a click so the Google window may open.
+function retryFailedSavesQuietly() {
+  if (!failedSaves.size || lastSaveError instanceof Auth.AuthError) return;
+  for (const [key, run] of [...failedSaves]) trackSave(key, run);
+}
+
+function updateOnlineState() {
+  document.getElementById('offline-banner').hidden = navigator.onLine;
+  renderSyncStatus();
+  if (navigator.onLine) retryFailedSavesQuietly();
 }
 
 async function retryFailedSaves() {
@@ -402,11 +422,26 @@ function setupEvents() {
     if (card && !e.target.closest('input')) selectTask(card.dataset.id);
   });
 
-  // Escape clears the selection (unless you are typing in a field)
+  // Keyboard shortcuts. They do nothing while you type in a field or a dialog is open.
+  //   N              jump to "Add a new task"
+  //   Delete         delete the selected task (asks first). On a Mac keyboard this key is called "delete".
+  //   Escape         clear the selection
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !selectedId) return;
-    if (e.target.closest('input, textarea') || document.querySelector('dialog[open]')) return;
-    selectTask(null);
+    if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (document.querySelector('dialog[open]')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (e.key === 'n' || e.key === 'N') {
+      e.preventDefault(); // don't type the "n" into the field
+      const input = document.querySelector('.new-task input');
+      input.focus();
+      input.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
+      e.preventDefault();
+      deleteTask(selectedId);
+    } else if (e.key === 'Escape' && selectedId) {
+      selectTask(null);
+    }
   });
   board.addEventListener('dblclick', (e) => {
     const title = e.target.closest('.card-title');
@@ -429,12 +464,19 @@ function setupEvents() {
 
 // ---------- Screens: sign-in, loading and the app ----------
 
+// Screens: 'loading', 'signin', 'error' (could not load, with a Try again button) and 'app'
 function showScreen(name, message = '') {
   document.body.dataset.screen = name;
   document.getElementById('loading-text').textContent = message || 'Loading…';
   const error = document.getElementById('signin-error');
   error.textContent = name === 'signin' ? message : '';
   error.hidden = !error.textContent;
+  if (name === 'error') document.getElementById('error-text').textContent = message;
+}
+
+function loadErrorMessage(err) {
+  if (!navigator.onLine) return 'You are offline. Connect to the internet and try again.';
+  return 'Could not load your data from Google Sheets. Please try again in a moment. (' + err.message + ')';
 }
 
 // Before Google Sheets, data was saved in this browser. Offer to copy it once,
@@ -470,7 +512,7 @@ async function openApp() {
     if (err instanceof Auth.AuthError) {
       showScreen('signin', 'Please sign in again.');
     } else {
-      showScreen('signin', 'Could not load your data from Google Sheets. ' + err.message);
+      showScreen('error', loadErrorMessage(err));
     }
     return;
   }
@@ -481,11 +523,14 @@ async function openApp() {
     selectedId = null;
     localStorage.removeItem(SELECTED_KEY);
   }
-  setupEvents();
-  setupResizers();
-  Breakdown.init();
+  if (!appStarted) {
+    appStarted = true;
+    setupEvents();
+    setupResizers();
+    Breakdown.init();
+    await Templates.init();
+  }
   renderBoard();
-  await Templates.init();
   Breakdown.render();
   showScreen('app');
 }
@@ -513,6 +558,17 @@ async function init() {
 
   document.querySelector('#sync-status .sync-retry').addEventListener('click', retryFailedSaves);
 
+  // "Try again" on the error screen. If Google's sign-in script never loaded, reload the page.
+  document.getElementById('error-retry').addEventListener('click', () => {
+    if (!window.google) location.reload();
+    else if (Auth.isSignedIn()) openApp();
+    else showScreen('signin');
+  });
+
+  window.addEventListener('online', updateOnlineState);
+  window.addEventListener('offline', updateOnlineState);
+  document.getElementById('offline-banner').hidden = navigator.onLine;
+
   // Warn before closing the page while something is still being saved
   window.addEventListener('beforeunload', (e) => {
     if (savesRunning || failedSaves.size) {
@@ -524,7 +580,7 @@ async function init() {
   try {
     await Auth.init();
   } catch (err) {
-    showScreen('signin', err.message);
+    showScreen('error', navigator.onLine ? err.message : 'You are offline. Connect to the internet and try again.');
     return;
   }
 
