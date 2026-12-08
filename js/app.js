@@ -269,6 +269,7 @@ function addTask(title) {
     deliverables: [],
     dueDate: '',
     links: [],
+    driveLinks: [],
   });
   currentSort = null;
   save();

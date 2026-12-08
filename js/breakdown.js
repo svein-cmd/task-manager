@@ -1,10 +1,19 @@
 // Task Breakdown & Deliverables panel.
-// Shows the selected task: description, checklist of deliverables, email links and due date.
+// Shows the selected task: description, checklist of deliverables, email and Drive links, and due date.
 // Every change is saved automatically.
 
 const Breakdown = (() => {
   const STATUS_NAMES = { todo: 'To Do', followup: 'Active Follow-Up', done: 'Tasks Completed' };
   const DETAILS_SAVE_DELAY = 500; // ms to wait after you stop typing before saving
+  const DETAILS_SIZE_KEY = 'tm.detailsSize'; // { width, height } of the description box, saved in this browser
+  const MIN_DETAILS_PX = 200;
+  const MIN_RIGHT_COLUMN_PX = 240; // keep at least this much room for deliverables and links
+
+  // The two kinds of links. Each is a list of { text, url } on the task.
+  const LINK_KINDS = {
+    links: { what: 'Email', label: (link) => '✉ ' + (link.text || 'Email') },
+    driveLinks: { what: 'Drive link', label: (link) => driveIcon(link.url) + ' ' + (link.text || driveName(link.url)) },
+  };
 
   let el = {};
   let detailsTimer = null;
@@ -35,6 +44,21 @@ const Breakdown = (() => {
     }
   }
 
+  // A folder gets a folder icon, everything else a document icon.
+  function driveIcon(url) {
+    return /\/folders\//.test(url) ? '📁' : '📄';
+  }
+
+  // A sensible name when you leave the label empty.
+  function driveName(url) {
+    if (/\/folders\//.test(url)) return 'Drive folder';
+    if (/\/document\//.test(url)) return 'Google Doc';
+    if (/\/spreadsheets\//.test(url)) return 'Google Sheet';
+    if (/\/presentation\//.test(url)) return 'Google Slides';
+    if (/\/forms\//.test(url)) return 'Google Form';
+    return 'Drive file';
+  }
+
   // ---------- Rendering ----------
 
   function render() {
@@ -48,6 +72,7 @@ const Breakdown = (() => {
 
     if (!task.deliverables) task.deliverables = [];
     if (!task.links) task.links = [];
+    if (!task.driveLinks) task.driveLinks = [];
 
     el.title.textContent = task.title;
     const days = daysSince(task.statusChangedDate);
@@ -56,11 +81,13 @@ const Breakdown = (() => {
 
     if (document.activeElement !== el.details) el.details.value = task.details || '';
     el.details.dataset.taskId = task.id;
+    applySavedDetailsSize();
     el.due.value = task.dueDate || '';
     el.dueClear.hidden = !task.dueDate;
 
     renderDeliverables(task);
-    renderLinks(task);
+    renderLinks(task, 'links');
+    renderLinks(task, 'driveLinks');
   }
 
   function renderDeliverables(task) {
@@ -101,8 +128,8 @@ const Breakdown = (() => {
     el.progress.textContent = total ? `${done}/${total}` : '';
   }
 
-  function renderLinks(task) {
-    const items = task.links.map((link, i) => {
+  function renderLinks(task, field) {
+    const items = task[field].map((link, i) => {
       const li = document.createElement('li');
       li.dataset.index = i;
 
@@ -110,7 +137,7 @@ const Breakdown = (() => {
       a.href = link.url;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
-      a.textContent = '✉ ' + (link.text || 'Email');
+      a.textContent = LINK_KINDS[field].label(link);
       a.title = link.url;
 
       const del = document.createElement('button');
@@ -123,7 +150,85 @@ const Breakdown = (() => {
       li.append(a, del);
       return li;
     });
-    el.links.replaceChildren(...items);
+    el.linkLists[field].replaceChildren(...items);
+  }
+
+  // Add and delete for one link list ('links' or 'driveLinks')
+  function setupLinkList(field, list, form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const urlInput = form.elements.url;
+      const textInput = form.elements.text;
+      const url = safeUrl(urlInput.value);
+      if (!url) {
+        alert('Please paste a full link that starts with https://');
+        urlInput.focus();
+        return;
+      }
+      current()[field].push({ text: textInput.value.trim(), url });
+      urlInput.value = '';
+      textInput.value = '';
+      saveAndConfirm();
+      render();
+    });
+
+    list.addEventListener('click', (e) => {
+      const btn = e.target.closest('.icon-btn');
+      if (!btn) return;
+      const index = Number(btn.closest('li').dataset.index);
+      const link = current()[field][index];
+      if (!confirm(`Remove this link?\n\n${LINK_KINDS[field].label(link)}`)) return;
+      current()[field].splice(index, 1);
+      saveAndConfirm();
+      render();
+    });
+  }
+
+  // ---------- Description box size ----------
+  // You can drag the corner of the description box to make it wider/narrower and taller/shorter.
+  // The left column follows the box, and the size is remembered in this browser.
+
+  function savedDetailsSize() {
+    try { return JSON.parse(localStorage.getItem(DETAILS_SIZE_KEY)); } catch (err) { return null; }
+  }
+
+  function applyDetailsWidth(px) {
+    // While the app is still hidden the panel has no width yet; then skip the limit
+    const max = el.grid.clientWidth ? el.grid.clientWidth - MIN_RIGHT_COLUMN_PX - 20 : Infinity;
+    const width = Math.round(Math.max(MIN_DETAILS_PX, Math.min(px, max)));
+    el.grid.style.setProperty('--details-width', width + 'px');
+    el.details.style.width = width + 'px';
+  }
+
+  function applySavedDetailsSize() {
+    const size = savedDetailsSize();
+    if (!size || el.body.hidden) return;
+    if (size.width) applyDetailsWidth(size.width);
+    if (size.height) el.details.style.height = size.height + 'px';
+  }
+
+  function setupDetailsResize() {
+    let resizing = false;
+    el.details.addEventListener('pointerdown', () => { resizing = true; });
+    window.addEventListener('pointerup', () => {
+      if (!resizing) return;
+      resizing = false;
+      const size = { width: el.details.offsetWidth, height: el.details.offsetHeight };
+      const old = savedDetailsSize() || {};
+      if (size.width !== old.width || size.height !== old.height) {
+        localStorage.setItem(DETAILS_SIZE_KEY, JSON.stringify(size));
+      }
+    });
+    // While you drag the corner, let the column follow the box
+    new ResizeObserver(() => {
+      if (resizing && !isSingleColumn()) applyDetailsWidth(el.details.offsetWidth);
+    }).observe(el.details);
+    window.addEventListener('resize', applySavedDetailsSize);
+  }
+
+  // On phones the panel is one column, and the box always uses the full width
+  function isSingleColumn() {
+    return getComputedStyle(el.grid).gridTemplateColumns.split(' ').length < 2;
   }
 
   // ---------- Description ----------
@@ -156,10 +261,14 @@ const Breakdown = (() => {
       title: document.getElementById('bd-title'),
       meta: document.getElementById('bd-meta'),
       details: document.getElementById('bd-details'),
+      grid: document.querySelector('#breakdown-body .breakdown-grid'),
       deliverables: document.getElementById('bd-deliverables'),
       progress: document.getElementById('bd-progress'),
       newDeliverable: document.getElementById('bd-new-deliverable'),
-      links: document.getElementById('bd-links'),
+      linkLists: {
+        links: document.getElementById('bd-links'),
+        driveLinks: document.getElementById('bd-drive-links'),
+      },
       newLink: document.getElementById('bd-new-link'),
       due: document.getElementById('bd-due'),
       dueClear: document.getElementById('bd-due-clear'),
@@ -181,6 +290,7 @@ const Breakdown = (() => {
     });
 
     // Description
+    setupDetailsResize();
     el.details.addEventListener('input', onDetailsInput);
     el.details.addEventListener('blur', flushDetails);
 
@@ -245,34 +355,9 @@ const Breakdown = (() => {
       },
     });
 
-    // Email links: add
-    el.newLink.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const urlInput = el.newLink.elements.url;
-      const textInput = el.newLink.elements.text;
-      const url = safeUrl(urlInput.value);
-      if (!url) {
-        alert('Please paste a full link that starts with https://');
-        urlInput.focus();
-        return;
-      }
-      current().links.push({ text: textInput.value.trim(), url });
-      urlInput.value = '';
-      textInput.value = '';
-      saveAndConfirm();
-      render();
-    });
-
-    // Email links: delete
-    el.links.addEventListener('click', (e) => {
-      const btn = e.target.closest('.icon-btn');
-      if (!btn) return;
-      const link = current().links[Number(btn.closest('li').dataset.index)];
-      if (!confirm(`Remove this link?\n\n${link.text || 'Email'}`)) return;
-      current().links.splice(Number(btn.closest('li').dataset.index), 1);
-      saveAndConfirm();
-      render();
-    });
+    // Email links and Drive links
+    setupLinkList('links', el.linkLists.links, el.newLink);
+    setupLinkList('driveLinks', el.linkLists.driveLinks, document.getElementById('bd-new-drive-link'));
 
     // Due date
     el.due.addEventListener('change', () => {
