@@ -75,6 +75,7 @@ const Breakdown = (() => {
     if (!task.driveLinks) task.driveLinks = [];
 
     el.title.textContent = task.title;
+    renderPriority(task);
     const days = daysSince(task.statusChangedDate);
     el.meta.textContent =
       `${STATUS_NAMES[task.status]} · ${daysLabel(days).toLowerCase()} in column · created ${formatDate(task.createdDate)}`;
@@ -88,6 +89,15 @@ const Breakdown = (() => {
     renderDeliverables(task);
     renderLinks(task, 'links');
     renderLinks(task, 'driveLinks');
+  }
+
+  // Priority: coloured stripe next to the title and a label you can click to change it
+  function renderPriority(task) {
+    const p = priorityOf(task);
+    if (p) el.head.dataset.priority = p;
+    else delete el.head.dataset.priority;
+    el.priority.textContent = p ? `${PRIORITY_NAMES[p]} priority` : 'Set priority';
+    el.priority.title = priorityTooltip(task);
   }
 
   function renderDeliverables(task) {
@@ -258,7 +268,9 @@ const Breakdown = (() => {
       empty: document.getElementById('breakdown-empty'),
       body: document.getElementById('breakdown-body'),
       status: document.getElementById('save-status'),
+      head: document.getElementById('bd-head'),
       title: document.getElementById('bd-title'),
+      priority: document.getElementById('bd-priority'),
       meta: document.getElementById('bd-meta'),
       details: document.getElementById('bd-details'),
       grid: document.querySelector('#breakdown-body .breakdown-grid'),
@@ -273,6 +285,12 @@ const Breakdown = (() => {
       due: document.getElementById('bd-due'),
       dueClear: document.getElementById('bd-due-clear'),
     };
+
+    // Priority label: click to change, same as the stripe on the card
+    el.priority.addEventListener('click', () => {
+      const task = current();
+      if (task) cyclePriority(task.id);
+    });
 
     // Title: double-click to edit, same as on the card
     el.title.addEventListener('dblclick', () => {

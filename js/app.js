@@ -8,6 +8,10 @@ const FOLLOWUP_WARN_DAYS = 7; // highlight the day count in Active Follow-Up fro
 const SELECTED_KEY = 'tm.selectedTaskId';
 const BROWSER_DATA_COPIED_KEY = 'tm.browserDataCopied';
 
+// Priority levels. Clicking the stripe on a card goes to the next one: none → low → medium → high → none.
+const PRIORITIES = ['', 'low', 'medium', 'high'];
+const PRIORITY_NAMES = { '': 'No priority', low: 'Low', medium: 'Medium', high: 'High' };
+
 let tasks = [];
 let currentSort = null; // { field: 'title' | 'createdDate', direction: 1 | -1 } after a sort click
 let selectedId = localStorage.getItem(SELECTED_KEY);
@@ -54,6 +58,16 @@ function tasksIn(status) {
 
 function findTask(id) {
   return tasks.find((t) => t.id === id);
+}
+
+function priorityOf(task) {
+  return PRIORITIES.includes(task.priority) ? task.priority : '';
+}
+
+// Tooltip for the priority stripe, e.g. "Priority: High – click to change"
+function priorityTooltip(task) {
+  const p = priorityOf(task);
+  return (p ? `Priority: ${PRIORITY_NAMES[p]}` : 'No priority') + ' – click to change';
 }
 
 // ---------- Saving to Google Sheets ----------
@@ -202,6 +216,15 @@ function renderCard(task) {
   if (task.status === 'done') li.classList.add('card-done');
   if (task.id === selectedId) li.classList.add('card-selected');
   li.dataset.id = task.id;
+  const priority = priorityOf(task);
+  if (priority) li.dataset.priority = priority;
+
+  // The stripe on the left edge shows the priority. Click it to change.
+  const stripe = document.createElement('button');
+  stripe.type = 'button';
+  stripe.className = 'card-priority';
+  stripe.title = priorityTooltip(task);
+  stripe.setAttribute('aria-label', priorityTooltip(task));
 
   const title = document.createElement('div');
   title.className = 'card-title';
@@ -238,7 +261,7 @@ function renderCard(task) {
   age.title = 'Time in this column';
   meta.append(left, age);
 
-  li.append(title, del, meta);
+  li.append(stripe, title, del, meta);
   return li;
 }
 
@@ -270,10 +293,22 @@ function addTask(title) {
     dueDate: '',
     links: [],
     driveLinks: [],
+    priority: '',
   });
   currentSort = null;
   save();
   renderBoard();
+}
+
+// Go to the next priority level: none → low → medium → high → none.
+function cyclePriority(id) {
+  const task = findTask(id);
+  if (!task) return;
+  const next = (PRIORITIES.indexOf(priorityOf(task)) + 1) % PRIORITIES.length;
+  task.priority = PRIORITIES[next];
+  save();
+  renderBoard();
+  if (selectedId === id) Breakdown.render();
 }
 
 function deleteTask(id) {
@@ -419,6 +454,11 @@ function setupEvents() {
       deleteTask(del.closest('.card').dataset.id);
       return;
     }
+    const stripe = e.target.closest('.card-priority');
+    if (stripe) {
+      cyclePriority(stripe.closest('.card').dataset.id);
+      return;
+    }
     const card = e.target.closest('.card');
     if (card && !e.target.closest('input')) selectTask(card.dataset.id);
   });
@@ -454,7 +494,7 @@ function setupEvents() {
       group: 'tasks',
       animation: 150,
       ghostClass: 'card-ghost',
-      filter: '.card-delete, .card-title-input',
+      filter: '.card-delete, .card-priority, .card-title-input',
       preventOnFilter: false,
       delay: 150,
       delayOnTouchOnly: true, // on phones, hold briefly before dragging so the page can still scroll
