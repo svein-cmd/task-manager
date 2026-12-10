@@ -11,7 +11,7 @@ const Storage = (() => {
   const SPREADSHEET_ID_KEY = 'tm.spreadsheetId';
 
   const TASK_COLUMNS = ['id', 'title', 'status', 'createdDate', 'statusChangedDate', 'sortOrder',
-    'details', 'deliverables', 'dueDate', 'links', 'driveLinks'];
+    'details', 'deliverables', 'dueDate', 'links', 'driveLinks', 'priority'];
   const TEMPLATE_COLUMNS = ['id', 'title', 'body', 'sortOrder'];
   const JSON_COLUMNS = ['deliverables', 'links', 'driveLinks'];
   const DATE_COLUMNS = ['createdDate', 'statusChangedDate', 'dueDate'];

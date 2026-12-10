@@ -225,9 +225,8 @@ textarea { resize: vertical; }
 }
 
 .card {
-  padding: 10px 12px;
+  padding: 10px 12px 10px 16px;
   border: 1px solid var(--border);
-  border-left: 4px solid var(--teal);
   border-radius: 8px;
   background: #fff;
   cursor: grab;
@@ -236,9 +235,36 @@ textarea { resize: vertical; }
 }
 .card:hover { border-color: var(--teal); }
 .card-selected { background: var(--teal-light); border-color: var(--teal); }
-.column[data-status="followup"] .card { border-left-color: var(--orange); }
-.card-done { border-left-color: #9aa5ae; }
 .card-done .card-title { color: var(--muted); text-decoration: line-through; }
+
+/* Priority: a coloured stripe on the left edge of the card. Click it to change. */
+:root {
+  --priority-high: #d64545;
+  --priority-medium: #e0a82e;
+  --priority-low: #8a9bb0;
+}
+[data-priority="high"] { --priority-color: var(--priority-high); }
+[data-priority="medium"] { --priority-color: var(--priority-medium); }
+[data-priority="low"] { --priority-color: var(--priority-low); }
+
+.card-priority {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 8px; /* a little wider than it looks, so it is easy to hit */
+  padding: 0;
+  border: none;
+  border-radius: 7px 0 0 7px;
+  background: var(--priority-color, transparent);
+  cursor: pointer;
+}
+/* No priority yet: show a faint stripe when hovering, so you can see where to click */
+.card:not([data-priority]):hover .card-priority { background: var(--border); }
+.card-priority:hover { box-shadow: inset 0 0 0 20px rgba(0, 0, 0, 0.12); }
+.card:not([data-priority]) .card-priority:hover { background: #c5ccd3; box-shadow: none; }
+.card-priority:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+@media (hover: none) { .card:not([data-priority]) .card-priority { background: var(--border); } }
 
 .card-title { font-weight: 600; margin-bottom: 4px; padding-right: 18px; overflow-wrap: anywhere; }
 
@@ -297,7 +323,25 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 [hidden] { display: none !important; }
 
 .breakdown-body { display: flex; flex-direction: column; gap: 10px; }
+/* Title area: a priority stripe on the left, like on the card */
+.breakdown-head { border-left: 4px solid var(--priority-color, transparent); padding-left: 10px; margin-left: -14px; }
+.breakdown-head:not([data-priority]) { border-left-color: transparent; }
+.breakdown-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .breakdown-title { font-size: 16px; cursor: text; overflow-wrap: anywhere; }
+.priority-pill {
+  padding: 2px 10px;
+  border: 1px solid var(--priority-color, var(--border));
+  border-radius: 999px;
+  background: #fff;
+  color: var(--priority-color, var(--muted));
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.priority-pill:hover { background: var(--bg); }
+[data-priority="medium"] .priority-pill { color: #9a6f12; } /* darker yellow so the text is easy to read */
+.breakdown-head:not([data-priority]) .priority-pill { border-style: dashed; font-weight: 500; }
 .breakdown-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .breakdown-body .inline-edit-input { font-size: 16px; font-weight: 700; padding: 3px 6px; }
 

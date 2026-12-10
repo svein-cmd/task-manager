@@ -6,7 +6,7 @@
   <title>Svein's Task Manager</title>
   <link rel="icon" type="image/png" href="assets/logo-icon.png">
   <!-- "?v=" is the app version. Bump it on every release so browsers load the new files instead of old cached ones. -->
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body data-screen="loading">
   <!-- Header: logo and title in the middle, actions on the right -->
@@ -109,8 +109,11 @@
         </div>
         <p class="placeholder" id="breakdown-empty">Click a task to see its details.</p>
         <div class="breakdown-body" id="breakdown-body" hidden>
-          <div>
-            <h3 class="breakdown-title" id="bd-title" title="Double-click to edit"></h3>
+          <div class="breakdown-head" id="bd-head">
+            <div class="breakdown-title-row">
+              <h3 class="breakdown-title" id="bd-title" title="Double-click to edit"></h3>
+              <button type="button" class="priority-pill" id="bd-priority"></button>
+            </div>
             <div class="breakdown-meta" id="bd-meta"></div>
           </div>
 
@@ -232,11 +235,11 @@
 
   <script src="https://accounts.google.com/gsi/client" async></script>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
-  <script src="js/config.js?v=8"></script>
-  <script src="js/auth.js?v=8"></script>
-  <script src="js/storage.js?v=8"></script>
-  <script src="js/breakdown.js?v=8"></script>
-  <script src="js/templates.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="js/config.js?v=9"></script>
+  <script src="js/auth.js?v=9"></script>
+  <script src="js/storage.js?v=9"></script>
+  <script src="js/breakdown.js?v=9"></script>
+  <script src="js/templates.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>
